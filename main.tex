@@ -1,0 +1,298 @@
+\documentclass[12pt,a4paper]{article}
+
+% Language setting
+\usepackage[british]{babel}
+
+% Set page size and margins
+\usepackage[a4paper,top=2cm,bottom=2cm,left=2.5cm,right=2.5cm,marginparwidth=1.75cm]{geometry}
+
+%----------- APA style references & citations (starting) ---
+% Useful packages
+%\usepackage[natbibapa]{apacite} % APA-style citations.
+
+\usepackage[style=apa, backend=biber]{biblatex} % APA 7th edition style citations using biblatex
+\addbibresource{references.bib} % Your .bib file
+
+% Formatting DOI in APA-7 style
+%\renewcommand{\doiprefix}{https://doi.org/}
+
+% Add additional APA 7th edition requirements
+\DeclareLanguageMapping{british}{british-apa} % Set language mapping
+\DeclareFieldFormat[article]{volume}{\apanum{#1}} % Format volume number
+
+% Modify 'and' to '&' in the bibliography
+\renewcommand*{\finalnamedelim}{%
+  \ifnumgreater{\value{liststop}}{2}{\finalandcomma}{}%
+  \addspace\&\space}
+  
+%----------- APA style references & citations (ending) ---
+
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{hyperref}
+\usepackage{orcidlink}
+\usepackage[title]{appendix}
+\usepackage{mathrsfs}
+\usepackage{amsfonts}
+\usepackage{booktabs} % For \toprule, \midrule, \botrule
+\usepackage{caption}  % For \caption
+\usepackage{threeparttable} % For table footnotes
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{chngcntr}
+\usepackage{booktabs}
+\usepackage{lipsum}
+\usepackage{subcaption}
+\usepackage{authblk}
+\usepackage[T1]{fontenc}    % Font encoding
+\usepackage{csquotes}       % Include csquotes
+\usepackage{diagbox}
+
+
+% Customize line spacing
+\usepackage{setspace}
+\onehalfspacing % 1.5 line spacing
+
+% Redefine section and subsection numbering format
+\usepackage{titlesec}
+\titleformat{\section} % Redefine section numbering format
+  {\normalfont\Large\bfseries}{\thesection.}{1em}{}
+  
+% Customize line numbering format to right-align line numbers
+\usepackage{lineno} % Add the lineno package
+\renewcommand\linenumberfont{\normalfont\scriptsize\sffamily\color{blue}}
+\rightlinenumbers % Right-align line numbers
+
+% Define a new command for the fourth-level title.
+\newcommand{\subsubsubsection}[1]{%
+  \vspace{\baselineskip}% Add some space
+  \noindent\textbf{#1\\}\quad% Adjust formatting as needed
+}
+% Change the position of the table caption above the table
+\usepackage{float}   % for customizing caption position
+\usepackage{caption} % for customizing caption format
+\captionsetup[table]{position=top} % caption position for tables
+
+% Define the unnumbered list
+\makeatletter
+\newenvironment{unlist}{%
+  \begin{list}{}{%
+    \setlength{\labelwidth}{0pt}%
+    \setlength{\labelsep}{0pt}%
+    \setlength{\leftmargin}{2em}%
+    \setlength{\itemindent}{-2em}%
+    \setlength{\topsep}{\medskipamount}%
+    \setlength{\itemsep}{3pt}%
+  }%
+}{%
+  \end{list}%
+}
+\makeatother
+
+% Suppress the warning about \@parboxrestore
+\pdfsuppresswarningpagegroup=1
+
+
+%-------------------------------------------
+% Paper Head
+%-------------------------------------------
+\title{Course Swap: Dynamic Re-Optimization}
+
+\author{Devan Velji}
+
+\affil{\small University of California, San Diego}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper introduces a method allowing students to enter into an aftermarket class swap system where they have the opportunity to swap their class timings to improve their schedule. The class swap system uses the Top Trading Cycles algorithm and applies additional modifications to make it relevant to this use case. In this paper we examine possible use cases, desirable economic properties of this application, as well as implementation methods. 
+\end{abstract}
+
+\newpage
+%-------------------------------------------
+% Paper Body
+%-------------------------------------------
+%--- Section ---%
+\section{Introduction}
+
+In this paper I propose how students can participate in a class swap system to be able to trade their course timings with the use of the Top Trading Cycles to allow for students to improve and re-optimize their class schedules. In this system students will, anonymously, be able to indicate that they would like to swap to a different section of a class and if a swaps exists the students will be swapped and improve their schedule. This paper will explain how the TTC algorithm will be used and implemented, what additional rules will be applied, and how it will achieve desirable economic properties. 
+
+
+\subsection{Setting}
+
+Currently enrollment at the University of California, San Diego, and at many other university's, is by a method that closely resembles a serial dictatorship. The ordering of enrollment timings is based on a system that prioritizes seniority via how many academic units a student has completed. Students are then grouped and given their enrollment time and allowed to enroll up to a certain amount of academic units. Given this system students who are close to graduating, seniors, are given first choice of classes and allowed to be able to enroll in classes they need in order to satisfy their degree requirements. Freshmen or students with a low unit completion count usually have the lowest enrollment priority and have to enroll in whatever classes still have capacity. 
+There are some students who have priority over all other students such as student athletes, students with scholarships, or students with disabilities; for the purposes of this paper we will not include discussion on priority students as these students make up a small proportion of the entire student body. 
+Enrollment of classes are broken down into different periods that resemble the following scheme. 
+\begin{itemize}
+    \item First Pass Enrollment - Up to 11.5 units - about 2 classes
+    \item Second Pass Enrollment - Up to 19.5 units - about 4 classes 
+    \item Open Enrollment - Up to 22 units\footnote{During open enrollment students can submit a request to increase their unit cap to accommodate more classes} - about 5 classes
+\end{itemize}
+A normal course load is three to four classes some student who have more rigorous degrees tend take on average four to five courses. 
+
+Students are forced to think strategically and consider which classes they need to most based on their progression towards their degree. Students may need to also think about what classes are most likely to reach capacity first. For example, a thirty seat sought after economics elective class is more likely to be filled before a large introduction to biology course. The wait listing system for classes does not open up until the second enrollment period. With all these strategic considerations class enrollment becomes a stressful process because of the fact that you may not get the classes you need if you do not act fast or are strategic with your choices. 
+
+Students can be on the wait-list for a course until the end of the second week of instruction in the quarter. Administration allows for enrollment in a class after the deadline, but this is done on a case by case basis.
+
+\subsection{Current Downfalls}
+This current system does not fully allow for the accommodation of dynamic preferences of students. Dynamic preferences in this context can be thought of as a person wanting to change or re-optimize their schedule for any number of reasons. A student might need to change their schedule because of a scheduling issue with their other obligations like a job they might hold, a student might want to change their schedule because they want to change their major, or if they changed what they are minoring in, or if a new class becomes available during the enrollment period, or if they get the prerequisite clearance during the enrollment period ( good example of an administration flaw). There are an abundance of reasons that a student might need to their schedule for but under the current system there is no method for them to re-optimize their course selection while still respecting their priorities. 
+
+
+A partial solution to this problem is currently implemented in the system where students can opt to be placed onto a wait list for their desired class if there is no current capacity for the class at the time of their enrollment. Wait listing is a good method for students to get the classes they want if other students unenrolled in the class but wait listing comes with its downfalls. If you elect to be placed on the wait list the class will be counted towards your current unit limit. This forces students to think strategically about what classes to wait list and also reason on what other students are doing with their "schedule selection" (fix wording).
+
+"Wait lising all together is a good solution but it fails induces other problems that effect the greater system as a whole" (Give examples of cut)
+
+
+Contacting the registration office is a solution to get into a class and is done by students who are in specific circumstances and is not a viable option for the vast majority of students. 
+
+\subsection{Guiding Principles}
+This the system proposed in this paper seeks out to be applied after the initial enrollment period, its main objectives are to be an improvement mechanism. No student in this system should be harmed if they choose to either participate or not participate into this system. This principle is key to making the system viable for implementation as to not upset existing systems. Students who truly need a class but are unable to enroll in it due to space restrictions will contact administration. This is already done by the enrollment offices and this system will not hinder this ability as it keeps the number of spots in a specific class constant but only differs who is in what class. 
+
+Give the lack of current data surrounding students schedule preferences there is no metric currently available to quantify the welfare improvement effects that this system could have. This paper will dive into some theoretical ideas proving that welfare could be improved but with the lack of real world data the results are limited.
+
+
+
+\section{Class Swap System}
+In this section we will introduce the Top Trading Cycles algorithm and its useful economic properties. We will also explore some modifications that need to be made to this algorithm to ensure it is still fair for all participants and works with our specific system in mind. 
+
+\subsection{The Top Trading Cycles Algorithm} 
+The Top Trading Cycles algorithm was first developed by David Gale, but was published by Herbert Scarf and Lloyd Shapley in their paper "On cores and indivisibility"(cite). This algorithm has been widely used for school choice placements, kidney exchange programs, and various other applications. 
+
+
+
+-------------------------------------( Fix Below section ) -------------
+(Re Write)
+The requirements for this algorithm are two different sets of "people"(fix) which both have rank-order preferences of the other set. Students do not necessarily need a course endowed to them at the start of the algorithm and can enter into the system with nothing. During the first round of the TTC algorithm students and Courses state their preferences, Students choose which class they would like to enroll in  and Courses 
+
+(see how they introduced this idea in the Norway GP paper)
+In our context the two sets will be Courses and Students. Students have preferences on what courses they would like to enroll in for the upcoming quarter, and courses have a preference of students who are currently enrolled then students on the wait list in a descending other. 
+
+
+\subsection{Allocation Mechanisms}
+We will observe an environment of students (agents) and courses (objects). The set of students will be denoted by $S = \{s_1,...s_n\}$ the set of courses will be denoted by $C = \{c_1,...c_n\}$. An allocation $\mu : S \rightarrow C$ is a many-to-many mapping of students to courses. (Such that each student is assigned to at least 1 course - what about the null student need to make that clarification here)
+
+The current enrollment system in place can be defined as the following. Students are placed into $k$ partitions or batches where $B_1,B_2,...,B_k$ where $B_k \subset S $ and $ B_i \cap B_j  = \emptyset $ for $i\neq j $, the union of all subsets of $B$ equals the set of $S$. Batches are sequentially ordered which refers to when the students in that batch are able to enroll in their courses. Students within the same batch are able to choose their courses at the same time. Students choose courses based on there personal rank choice ordering of all possible achievable classes. For a given agent $i \in B$ agent $i$ selects their most preferred courses in $C$ based on their preference relation $\succ_i$ up to their academic unit limit in the given enrollment period. The choose item is removed from $C$. This process continues till all batches are given a chance chose courses. The process continues for two more rounds with an increased academic unit limits then concludes and students schedules are finalized. 
+
+Students are assigned to batches sequentially based on their academic seniority, students with more classes completed have a higher seniority. Students need not to reach their academic unit limit in each enrollment period. 
+
+The current wait list system in place can be defined as the following. If a student prefers to a class more then all other classes they may chose to enroll in the wait list of a course. Wait lists are based on a first come first serve basis, if another student in the course chooses to drop the course from their schedule their spot in the course will be offered to the person in the wait list with the highest priority. (see note on norway GP paper on how this is done)
+
+\subsection{TTCP}
+Proposal here of TTCP still working on the system. 
+
+\subsection{Economic Properties Comparison}
+
+
+
+\subsection{Modifications for the Class Swap System}
+There are additional rules that need to be applied to the classic TTC algorithm for this system to be applicable to the swapping of class sections. 
+
+
+\subsubsection{Swap Limit}
+Students are limited to only swap once per class. After they use their swap and choose that they would want to swap again they will not be able to and will have use the existing system of dropping a section, then adding another section of a course. This is done to prevent abuse of the swapping system and ensure that swaps are done thoughtfully and only when needed. 
+
+
+
+\subsubsection{Clearing Times}
+All trades can be processed as soon as a suitable match is found, this is a benefit of the TTC algorithm where no swap can make any student in a worse off state then they were initially in. Even though matches can be found as soon as possible it would beneficial to clear swaps at the end of day or end of week to allow students to understand that their schedule has changed and minimize the amount of confusion for students. 
+
+Students who have not found a swap will be kept in the pool of possible swaps until a match is found for them. If a match is not found by the deadline they will be released from the pool and no swap will be made for them. 
+
+
+\subsubsection{Swapping Period}
+The swap system will only be open from the date of the second enrollment period to one week after classes commence. This is done to ensure that students have ample time to swap if desired while also not interfering with specific class structures. By making the swap deadline before the add deadline students who were not able to get a swap can still change their schedules. 
+
+
+\subsubsection{Tie Breakers}
+In the case there is two students who have the same enrollment time, and the same priority, a random number will be generated; both students will have a 50/50 chance of getting the swap. 
+
+\subsubsection{Market Restriction - Rework}
+There are two options of restricting the market for student swaps. I will introduce both and discuss pros and cons of each. Both choices strive for the same goal of making this system achieve being strategy-proof but in different ways.
+
+The first choice is where students will be restricted to only be able to swap with other who have the same enrollment periods as them. This is to ensure the system is strategy-proof. 
+    This is done to prevent students with earlier enrollment times to hold classes for other students who may have lower enrollment times. 
+This rule allows for the system to achieve group strategy-proof(fix phrasing).
+The major drawback of this rule would be the lack of liquidity within enrollment periods. The following situation may arise: Student "A" is in enrollment period 1 and Student "B" is in enrollment period 2, Student A \& B want to swap sections but since they are in different enrollment periods a trade would not occur. While this is okay it would limit the schedule improving properties of this system. Even if we make market choices larger by combining multiple enrollment periods we increase the schedule improving power but reduce the strategy-proofness of the system. I attempt to solve this in the second option of this rule.
+
+n=100, threshold is +-20 , n=80-120, 
+
+The second choice is where students are restricted to trade only with students who are in a nearby enrollment period as them self. A threshold of how near a enrollment period will be will be a function of the total amount of students and enrollment periods that exist. A example of this application would be the following: There is five enrollment periods with an equal number of students in each period. The threshold of the nearest group is set an student would be able to trade in with students in the enrollment periods above and below them. Because we also limit the number of trades in an earlier rule we eliminate the chance of trade swapping where students in non-neighbouring groups can trade via a chain of intermediate students. 
+
+With this rule we can also vary the enrollment threshold to allow for students in non-immediately neighbouring groups to swap. An example of this would be increase the threshold limit as the clearing deadline approaches. For example we could start at a threshold level of 1 then increase it to 3 by the end of the process to allow for students to trade with students in the three groups above and below them. 
+
+This rule will not be revealed to the students and because of that students will think that more students are choosing to enroll in the swapping system.(don't include this here)
+
+
+If we allowed students to swap across enrollment periods the following situation might arise: A senior enrolls in a class that will most likely get full on behalf for his friend who has a very low enrollment period. 
+
+
+
+if the swap is in the period do it if not expand out 
+
+
+
+\subsection{Economic Properties}
+Pareto Efficient and how it is Pareto Improvement
+Strategy-proof
+Stable
+
+\section{Implications}
+Discussion Section and what this system could entail
+Also how could we prove this system and what data would be needed for this. 
+
+\section{Conclusions}
+The class swap system implements the use of the Top Trading Cycles algorithm to help improve students schedules when student's preferences change. We examine how this system achieves desirable properties.
+
+\section{Next Steps}
+Next steps for this project would be to discuss implementation of this system into the student registration system. There are many issues that arise when we consider the implementation of
+
+%-------------------------------------------
+% Optional Contents
+%-------------------------------------------
+
+%--- Section ---%
+\section*{Conflicts of Interest} 
+I am a student at the University of California, San Diego and would like to see this implemented. 
+
+
+%--- Section ---%
+\section*{Acknowledgments}
+Thank Aram Grigoryan for his class Introduction to Economic Design, which introduced me to to this idea and his valuable feedback on this project.
+
+
+\section{Appendix - Examples} 
+
+Say for example there is a large class that has only one lecture time but many discussion timings. A table similar to the one shown in to students in the enrollment period. 
+
+
+If there was some student that has not yet enrolled in this class and is indifferent between all discussion timing they would rationally choose Section D as it has the lowest wait-list count and give them the highest chance of getting into the course. We will call this person Student X (Make this red) 
+
+
+
+Example Idea: 8am discussion vs 8pm discussion but it matters whichever one has space available in it
+
+
+\subsection{Example 1: Student X and Student Y want to swap}
+Student X has just gotten a job that requires him to work night shifts starting at 7:00pm. He can still be in the class but he would prefer and hour to wind down and maybe have a nice dinner. Student X's preference have now changed and can now be represented as abc > d
+
+
+\subsection{Example 2: Student X wants to add another class}
+\subsection{Example 3: Student X }
+
+
+%-------------------------------------------
+% References
+%-------------------------------------------
+
+% Print bibliography
+\printbibliography
+
+\end{document}
